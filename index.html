@@ -239,6 +239,35 @@ async function initSync(){try{
  DB.doc('meta/main').onSnapshot(d=>{if(d.exists){const x=d.data()||{};S.cat=x.cat||{};S.odds=x.odds||{};S.team=x.team||{};lastSig.meta=metaSig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!busy())render()}else if(first.meta){flag()}first.meta=false},()=>{});
 }catch(e){setSync('Alleen lokaal')}}
 initSync();
+ <script>
+  const WORKER_URL = "https://gedeelde-data-api.mikelieshout96.workers.dev/";
+  const WRITE_PIN = "1826";
+
+  async function loadSharedData() {
+    const res = await fetch(WORKER_URL);
+    const data = await res.json();
+    console.log("Opgehaalde data:", data);
+    return data;
+  }
+
+  async function saveSharedData(payload) {
+    const res = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Write-Pin": WRITE_PIN,
+      },
+      body: JSON.stringify(payload),
+    });
+    const result = await res.json();
+    if (!res.ok) {
+      alert(result.error || "Opslaan mislukt");
+      return null;
+    }
+    return result.data;
+  }
+
+  loadSharedData();
 </script>
 </body>
 </html>
