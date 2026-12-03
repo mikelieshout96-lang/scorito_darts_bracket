@@ -135,12 +135,13 @@ const RN=['Ronde 1','Ronde 2','Ronde 3','Ronde 4','Kwartfinale','Halve finale','
 const COLS=['Ronde 2','Ronde 3','Ronde 4','KF','HF','Finale','Winnaar'];
 const CATS=['A','B','C','D','E','F'],Q={A:3,B:3,C:3,D:3,E:4,F:4};
 const KEY='scorito-darts-2027';
-let S={cat:{},odds:{},team:{},win:[64,32,16,8,4,2,1].map(n=>Array(n).fill(null))};
-try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.win)S=x}catch(e){}
+const WORKER_URL='https://gedeelde-data-api.mikelieshout96.workers.dev';
+const WRITE_PIN='1826';
+let S={cat:{},odds:{},mo:{},team:{},win:[64,32,16,8,4,2,1].map(n=>Array(n).fill(null))};
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.win)S={...S,...x}}catch(e){}
 const DEF={'Luke Littler':1.8,'Luke Humphries':6.5,'Gian van Veen':7.5,'Josh Rock':17,'Gerwyn Price':19.1,'Michael van Gerwen':23.1,'Gary Anderson':26.1,'Wessel Nijman':26.1,'Danny Noppert':34,'Stephen Bunting':41};
-if(!S.oddsInit){P.forEach(p=>{if(DEF[p.name]&&!S.odds[p.id])S.odds[p.id]=DEF[p.name]});S.oddsInit=1;save()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{flag()}catch(e){}}
-let tab='schema',note='',armed=false;
+if(!S.oddsInit){P.forEach(p=>{if(DEF[p.name]&&!S.odds[p.id])S.odds[p.id]=DEF[p.name]});S.oddsInit=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let tab='schema',note='',armed=false,saveTimer=null,lastSynced='';
 const part=(r,m,s)=>r==0?2*m+s:S.win[r-1][2*m+s];
 function str(id){const o=+S.odds[id];return o>1?100/o:P[id].seed?12/Math.pow(P[id].seed,.6):.3}
 function reach(id){let w=0;while(w<7&&S.win[w][id>>(w+1)]===id)w++;return w}
@@ -178,6 +179,8 @@ function vTeam(){const cnt={};CATS.forEach(c=>cnt[c]=0);P.forEach(p=>{if(S.team[
   ps.forEach(p=>h+=`<div class="row ${S.team[p.id]?'t':''}" data-team="${p.id}"><span>${S.team[p.id]?'★':'☆'}</span><span class="nm">${p.name}</span><span class="sd">${rname(reach(p.id))}</span></div>`);
   h+='</div>'});
  return h+'</div>'}
+function busy(){const a=document.activeElement;return a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)}
+function setSync(t){const e=document.getElementById('sync');if(e)e.textContent=t}
 function render(){
  document.getElementById('nav').innerHTML=[['schema','Schema'],['spelers','Spelers & odds'],['team','Mijn team']].map(([k,t])=>`<button class="tab ${tab==k?'on':''}" data-tab="${k}">${t}</button>`).join('');
  const y=scrollY;document.getElementById('v').innerHTML=tab=='schema'?vSchema():tab=='spelers'?vSpelers():vTeam();scrollTo(0,y)}
@@ -192,6 +195,43 @@ function importList(txt){let cat=null,ok=0,miss=[];
   if(!line||!cat)return;
   line.split(/[,;\t]/).forEach(x=>{x=x.replace(/^\s*\d+[.)]?\s*/,'').trim();if(!x)return;const p=find(x);if(p){S.cat[p.id]=cat;ok++}else miss.push(x)})});
  note=`${ok} spelers gekoppeld`+(miss.length?`, niet gevonden: ${miss.join(', ')}`:'')}
+async function pushToCloud(){
+ try{
+  const res=await fetch(WORKER_URL,{
+   method:'POST',
+   headers:{'Content-Type':'application/json','X-Write-Pin':WRITE_PIN},
+   body:JSON.stringify(S)
+  });
+  const out=await res.json().catch(()=>({}));
+  if(!res.ok){setSync('Online opslaan mislukt: '+(out.error||res.status));return}
+  lastSynced=JSON.stringify(S);
+  setSync('Live gesynchroniseerd via Cloudflare');
+ }catch(e){setSync('Geen verbinding met Cloudflare (alleen lokaal bewaard)')}
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ setSync('Opslaan…');
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(pushToCloud,350);
+}
+async function loadSharedData(){
+ setSync('Gegevens laden…');
+ try{
+  const res=await fetch(WORKER_URL,{cache:'no-store'});
+  if(!res.ok){setSync('Kon gedeelde data niet laden ('+res.status+')');return}
+  const data=await res.json();
+  if(data&&Array.isArray(data.win)){
+   const ser=JSON.stringify(data);
+   if(ser!==lastSynced&&ser!==JSON.stringify(S)){
+    S={...S,...data};
+    lastSynced=ser;
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    if(!busy())render();
+   }
+  }
+  setSync('Live verbonden met Cloudflare');
+ }catch(e){setSync('Alleen lokaal (Cloudflare niet bereikbaar)')}
+}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-pick],[data-a],[data-team]');if(!t)return;
  if(t.dataset.tab){tab=t.dataset.tab;scrollTo(0,0)}
  else if(t.dataset.pick){const[r,m,id]=t.dataset.pick.split(',').map(Number);pick(r,m,id)}
@@ -209,65 +249,8 @@ document.addEventListener('change',e=>{const t=e.target;
  else if(t.dataset.mo!==undefined){const[r,m,id]=t.dataset.mo.split(',');const k=r+','+m;S.mo=S.mo||{};S.mo[k]=S.mo[k]||{};const v=t.value.replace(',','.').trim();t.value=v;if(v)S.mo[k][id]=v;else delete S.mo[k][id];save();return}
  else return;save();render()});
 render();
-let DB=null,lastSig={},dirty=new Set(),tmr=null,q=Promise.resolve(),first={m:true,meta:true,md:false};
-const mk=(r,m)=>r+','+m,EMPTY='[-1,{}]',EMPTYM='[{},{},{}]';
-const mSig=(r,m)=>JSON.stringify([S.win[r][m]==null?-1:S.win[r][m],S.mo&&S.mo[mk(r,m)]||{}]);
-const metaSig=()=>JSON.stringify([S.cat,S.odds,S.team]);
-function setSync(t){const e=document.getElementById('sync');if(e)e.textContent=t}
-function flag(){if(!DB)return;
- for(let r=0;r<7;r++)S.win[r].forEach((_,m)=>{const k=mk(r,m),s=mSig(r,m);if(lastSig[k]!==s&&!(lastSig[k]===undefined&&s===EMPTY))dirty.add(k)});
- const ms=metaSig();if(lastSig.meta!==ms&&!(lastSig.meta===undefined&&ms===EMPTYM))dirty.add('meta');
- clearTimeout(tmr);tmr=setTimeout(flush,500)}
-function flush(){const ks=[...dirty];dirty.clear();
- ks.forEach(k=>{q=q.then(async()=>{try{
-  if(k==='meta'){const s=metaSig();await DB.doc('meta/main').set({cat:S.cat,odds:S.odds,team:S.team});lastSig.meta=s}
-  else{const[r,m]=k.split(',').map(Number);const s=mSig(r,m);await DB.doc('m/'+r+'_'+m).set({w:S.win[r][m]==null?-1:S.win[r][m],o:S.mo&&S.mo[k]||{}});lastSig[k]=s}
- }catch(e){setSync('Online opslaan mislukt: alleen lokaal bewaard')}})})}
-function busy(){const a=document.activeElement;return a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)}
-async function initSync(){try{
- if(typeof claude==='undefined')return;
- DB=await claude.use('db');if(!DB){setSync('Alleen lokaal (niet ingelogd of geen toegang)');return}
- setSync('Delen: verbinden…');
- const t10=setTimeout(()=>setSync('Online delen nog niet bereikbaar, alleen lokaal'),10000);
- DB.collection('m').onSnapshot(snap=>{clearTimeout(t10);
-  const seen={};S.mo=S.mo||{};
-  snap.docs.forEach(d=>{const p=d.id.split('_').map(Number),r=p[0],m=p[1],x=d.data()||{},k=mk(r,m);if(!S.win[r]||m>=S.win[r].length)return;seen[k]=1;S.win[r][m]=x.w>=0?x.w:null;S.mo[k]=x.o||{};lastSig[k]=mSig(r,m)});
-  if(first.m){first.m=false;if(snap.size>0)for(let r=0;r<7;r++)S.win[r].forEach((_,m)=>{const k=mk(r,m);if(!seen[k]){S.win[r][m]=null;delete S.mo[k];lastSig[k]=mSig(r,m)}})}
-  setSync('Delen: live verbonden');try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  if(!first.md){first.md=true;flag()}
-  if(!busy())render()},()=>setSync('Online delen niet beschikbaar'));
- DB.doc('meta/main').onSnapshot(d=>{if(d.exists){const x=d.data()||{};S.cat=x.cat||{};S.odds=x.odds||{};S.team=x.team||{};lastSig.meta=metaSig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!busy())render()}else if(first.meta){flag()}first.meta=false},()=>{});
-}catch(e){setSync('Alleen lokaal')}}
-initSync();
- <script>
-  const WORKER_URL = "https://gedeelde-data-api.mikelieshout96.workers.dev";
-  const WRITE_PIN = "1826";
-
-  async function loadSharedData() {
-    const res = await fetch(WORKER_URL);
-    const data = await res.json();
-    console.log("Opgehaalde data:", data);
-    return data;
-  }
-
-  async function saveSharedData(payload) {
-    const res = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Write-Pin": WRITE_PIN,
-      },
-      body: JSON.stringify(payload),
-    });
-    const result = await res.json();
-    if (!res.ok) {
-      alert(result.error || "Opslaan mislukt");
-      return null;
-    }
-    return result.data;
-  }
-
-  loadSharedData();
+loadSharedData();
+setInterval(loadSharedData,8000);
 </script>
 </body>
 </html>
