@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scorito Darts teambuilder WK 2027</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef1ee;--sf:#fff;--ink:#14211b;--mu:#5d6b63;--ln:#d5dcd6;--ac:#0f6b4a;--hot:#c8372d;--sel:#dff2e8;--win:#e9f7ef}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1512;--sf:#16201b;--ink:#e8efe9;--mu:#93a399;--ln:#26352d;--ac:#3fbf8f;--hot:#ff6b5e;--sel:#173226;--win:#15291f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1512;--sf:#16201b;--ink:#e8efe9;--mu:#93a399;--ln:#26352d;--ac:#3fbf8f;--hot:#ff6b5e;--sel:#173226;--win:#15291f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Archivo,system-ui,sans-serif}
+header{padding:16px 16px 8px}
+h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--mu);font-size:13px;margin-top:2px}
+nav{display:flex;gap:6px;padding:8px 16px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;flex-wrap:wrap}
+button,select,input,textarea{font:inherit;color:inherit}
+.tab,.btn{border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:7px 12px;cursor:pointer}
+.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn:hover{border-color:var(--ac)}
+.btn.danger{color:var(--hot)}
+main{padding:8px 16px 40px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.scroll{overflow-x:auto;max-width:100%}
+.br{display:flex;gap:14px;align-items:stretch;min-width:max-content;padding-bottom:8px}
+.col{display:flex;flex-direction:column;gap:6px;width:285px}
+.cb{flex:1;display:flex;flex-direction:column}.sl{flex:1;display:flex;align-items:center;padding:3px 0}.sl .m{width:100%}
+.col h3{margin:0 0 4px;font-size:13px;color:var(--mu);font-weight:600;position:sticky;top:0}
+.m{border:1px solid var(--ln);border-radius:8px;background:var(--sf);overflow:hidden}
+.p{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:5px 8px;border:0;background:none;cursor:pointer;font-size:13px;min-height:28px}
+.p+.p,.pr+.pr,.pr+.p,.p+.pr{border-top:1px solid var(--ln)}
+.pr{display:flex;align-items:center}.pr .p{flex:1;min-width:0;width:auto}
+input.mo{width:68px;margin-right:4px;font-size:13px;padding:3px 6px;text-align:right}
+.p:hover{background:var(--sel)}
+.p.w{background:var(--win);font-weight:800}
+.p.l{color:var(--mu);text-decoration:line-through}
+.p.e{color:var(--mu);cursor:default}
+.nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sd{font-size:11px;color:var(--mu)}
+.b{display:inline-block;min-width:18px;text-align:center;border-radius:4px;font-size:11px;font-weight:800;color:#fff;padding:0 4px}
+.cA{background:#b3261e}.cB{background:#c76a00}.cC{background:#8a7a00}.cD{background:#2a7d3f}.cE{background:#1f6fa8}.cF{background:#6a4bb0}
+.star{color:#d9a400}
+table{border-collapse:collapse;width:100%;background:var(--sf);border:1px solid var(--ln);border-radius:8px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;font-size:13px}
+th{color:var(--mu);font-weight:600;position:sticky;top:calc(44px + env(safe-area-inset-top,0px));background:var(--sf)}
+td.n,th.n{text-align:center}
+.scroll th{position:static}
+input.o{width:70px}
+select,input[type=number],textarea{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:4px 6px}
+textarea{width:100%;min-height:90px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+.card h2{margin:0 0 6px;font-size:15px;display:flex;gap:8px;align-items:center}
+.ok{color:var(--ac);font-weight:800}.bad{color:var(--hot);font-weight:800}
+.row{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--ln);cursor:pointer;font-size:13px}
+.row:hover{background:var(--sel)}.row.t{background:var(--win);font-weight:800}
+.msg{color:var(--mu);font-size:13px;margin:6px 0}
+.hid{display:none}
+</style>
+</head>
+<body>
+<header><h1>Scorito Darts teambuilder</h1><div class="sub">WK Darts 2027 · 128 spelers · klik een speler om hem door te laten gaan</div><div class="sub" id="sync"></div></header>
+<nav id="nav"></nav>
+<main id="v"></main>
+<script>
+const RAW=`1:Luke Littler|Christian Kist
+Maik Kuivenhoven|Adam Sevada
+32:Joe Cullen|Tommy Morris
+Scott Williams|Jeffrey de Zwaan
+16:Chris Dobey|Cor Dekker
+Ian White|Kam Weng Cheng
+17:Kevin Doets|Dawid Herberg
+Connor Scutt|Carl Wilson
+8:James Wade|Beau Greaves
+Gabriel Clemens|Mal Cuming
+25:Cameron Menzies|Jack Drayton
+Jeffrey de Graaf|David Fidler
+9:Nathan Aspinall|Jimmy van Schie
+Callan Rydz|Kaya Baysal
+24:Rob Cross|Derek Coulson
+Ricardo Pietreczko|Daniel Klose
+4:Luke Humphries|Owen Bates
+Bradley Brooks|Paul Krohne
+29:William O’Connor|Lihao Wen
+Ritchie Edhouse|Darius Labanauskas
+13:Josh Rock|Adam Gawlas
+James Hurrell|Charlie Manby
+20:Jermaine Wattimena|Jesus Salate
+Ricky Evans|Darryl Pilgrim
+5:Jonny Clayton|Joe Hunt
+Cristo Reyes|Archie Self
+28:Andrew Gilding|Lok Yin Lee
+Kim Huybrechts|Haruki Muramatsu
+12:Martin Schindler|Mario Vandenbogaerde
+Karel Sedlacek|David Munyua
+21:Krzysztof Ratajski|Jim Long
+Sebastian Bialecki|Christian Perez
+2:Gian van Veen|Fred Krueger
+Peter Wright|Henry Coates
+31:Daryl Gurney|Andras Borbely
+Mensur Suljovic|Stef Kosters
+15:Danny Noppert|Brayden Hall
+Justin Hood|Daniel Larsson
+18:Gary Anderson|Jurjen van der Velde
+Michael Smith|Brody Klinge
+7:Ross Smith|Rusty-Jake Rodriguez
+Rob Owen|David Cameron
+26:Niels Zonneveld|Gary Mawson
+Madars Razma|Paolo Nebrida
+10:Stephen Bunting|Motomu Sakai
+Lukas Wenig|Vicky Pruim
+23:Dirk van Duijvenbode|Rudie van Staden
+Raymond van Barneveld|Gemma Hayter
+3:Gerwyn Price|Raymond Smith
+Alan Soutar|Alexander Merkx
+30:Niko Springer|Tom Bissell
+Brendan Dolan|Ryuta Arihara
+14:Ryan Searle|Tom Sykes
+Mickey Mansell|Cam Crabtree
+19:Luke Woodhouse|Ben Robb
+Richard Veenstra|Man Lok Leung
+6:Michael van Gerwen|Jose Marques
+Keane Barry|Fallon Sherrock
+27:Ryan Joyce|Leon Weber
+Mike De Decker|Nitin Kumar
+11:Wessel Nijman|Jamai van den Herik
+Max Hopp|Greg Ritchie
+22:Damon Heta|Anton Ostlund
+Dave Chisnall|Lisa Ashton`;
+const P=[];RAW.split('\n').forEach(l=>l.split('|').forEach((x,i)=>{let s=0;if(i==0&&/^\d+:/.test(x)){s=+x.split(':')[0];x=x.split(':')[1]}P.push({id:P.length,name:x.trim(),seed:s})}));
+const RN=['Ronde 1','Ronde 2','Ronde 3','Ronde 4','Kwartfinale','Halve finale','Finale'];
+const COLS=['Ronde 2','Ronde 3','Ronde 4','KF','HF','Finale','Winnaar'];
+const CATS=['A','B','C','D','E','F'],Q={A:3,B:3,C:3,D:3,E:4,F:4};
+const KEY='scorito-darts-2027';
+let S={cat:{},odds:{},team:{},win:[64,32,16,8,4,2,1].map(n=>Array(n).fill(null))};
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.win)S=x}catch(e){}
+const DEF={'Luke Littler':1.8,'Luke Humphries':6.5,'Gian van Veen':7.5,'Josh Rock':17,'Gerwyn Price':19.1,'Michael van Gerwen':23.1,'Gary Anderson':26.1,'Wessel Nijman':26.1,'Danny Noppert':34,'Stephen Bunting':41};
+if(!S.oddsInit){P.forEach(p=>{if(DEF[p.name]&&!S.odds[p.id])S.odds[p.id]=DEF[p.name]});S.oddsInit=1;save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{flag()}catch(e){}}
+let tab='schema',note='',armed=false;
+const part=(r,m,s)=>r==0?2*m+s:S.win[r-1][2*m+s];
+function str(id){const o=+S.odds[id];return o>1?100/o:P[id].seed?12/Math.pow(P[id].seed,.6):.3}
+function reach(id){let w=0;while(w<7&&S.win[w][id>>(w+1)]===id)w++;return w}
+function pick(r,m,id){S.win[r][m]=S.win[r][m]===id?null:id;
+ for(let rr=r+1;rr<7;rr++)S.win[rr].forEach((w,mm)=>{if(w!=null&&w!==part(rr,mm,0)&&w!==part(rr,mm,1))S.win[rr][mm]=null})}
+function fav(r,m,a,b){const o=S.mo&&S.mo[r+','+m];if(o&&+o[a]>1&&+o[b]>1)return +o[a]<=+o[b]?a:b;return str(a)>=str(b)?a:b}
+function auto(all){for(let r=0;r<7;r++)S.win[r].forEach((w,m)=>{const a=part(r,m,0),b=part(r,m,1);if(a==null||b==null)return;if(all||w==null)S.win[r][m]=fav(r,m,a,b)});
+ for(let r=1;r<7;r++)S.win[r].forEach((w,m)=>{if(w!=null&&w!==part(r,m,0)&&w!==part(r,m,1))S.win[r][m]=null})}
+const badge=id=>S.cat[id]?`<span class="b c${S.cat[id]}">${S.cat[id]}</span>`:'';
+const rname=w=>w>=7?'Wereldkampioen':w==6?'Verliezend finalist':RN[w]+' eruit';
+function pBtn(r,m,s){const id=part(r,m,s);if(id==null)return`<div class="p e"><span class="nm">–</span></div>`;
+ const w=S.win[r][m],cl=w==null?'':w===id?'w':'l';
+ const mv=(S.mo&&S.mo[r+','+m]||{})[id]||'';return`<div class="pr"><button class="p ${cl}" data-pick="${r},${m},${id}">${badge(id)}<span class="nm">${P[id].name}</span>${S.team[id]?'<span class="star">★</span>':''}<span class="sd">${P[id].seed||''}</span></button><input class="mo" type="text" inputmode="decimal" placeholder="odds" data-mo="${r},${m},${id}" value="${mv}"></div>`}
+function vSchema(){let h=`<div class="bar"><button class="btn" data-a="auto0">Vul lege plekken op odds</button><button class="btn" data-a="auto1">Vul alles opnieuw op odds</button><button class="btn danger" data-a="clr">${armed?'Zeker weten? Klik nogmaals':'Schema wissen'}</button></div><div class="msg">Vul per potje de odds in achter elke naam (bijv. 1.04 en 13.00); de laagste odds gaat door bij ‘Vul op odds’. Zonder potje-odds geldt de winnaarsodds uit ‘Spelers & odds’, en anders de reekspositie. ★ = zit in je team, letter = Scorito-categorie.</div><div class="scroll"><div class="br">`;
+ for(let r=0;r<7;r++){h+=`<div class="col"><h3>${RN[r]}</h3><div class="cb">`;for(let m=0;m<S.win[r].length;m++)h+=`<div class="sl"><div class="m">${pBtn(r,m,0)}${pBtn(r,m,1)}</div></div>`;h+='</div></div>'}
+ const c=S.win[6][0];return h+`<div class="col"><h3>Winnaar</h3><div class="cb"><div class="sl"><div class="m"><div class="p ${c!=null?'w':'e'}"><span class="nm">${c!=null?P[c].name:'–'}</span></div></div></div></div></div></div></div>`}
+function vSpelers(){let h=`<div class="card" style="margin-bottom:12px"><h2>Scorito-lijst plakken</h2><div class="msg">Plak de lijst per categorie (kop ‘Categorie A’ of ‘A:’ gevolgd door namen, één per regel of met komma’s). Namen worden automatisch gekoppeld.</div><textarea id="imp" placeholder="Categorie A&#10;Luke Littler&#10;Luke Humphries&#10;..."></textarea><div class="bar" style="margin-top:6px"><button class="btn" data-a="imp">Importeer</button><span class="msg" id="impm">${note}</span></div></div>
+<table><thead><tr><th>Speler</th><th class="n">Reeks</th><th class="n">Cat.</th><th class="n">Odds</th><th>Schema</th></tr></thead><tbody>`;
+ P.forEach(p=>{h+=`<tr><td>${p.name}</td><td class="n sd">${p.seed||''}</td><td class="n"><select data-cat="${p.id}"><option value="">–</option>${CATS.map(c=>`<option ${S.cat[p.id]==c?'selected':''}>${c}</option>`).join('')}</select></td><td class="n"><input class="o" type="number" step="any" min="1" data-odds="${p.id}" value="${S.odds[p.id]||''}" placeholder="–"></td><td class="sd">${rname(reach(p.id))}</td></tr>`});
+ return h+'</tbody></table>'}
+const srt=(a,b)=>reach(b.id)-reach(a.id)||str(b.id)-str(a.id);
+function vTeam(){const cnt={};CATS.forEach(c=>cnt[c]=0);P.forEach(p=>{if(S.team[p.id]&&S.cat[p.id])cnt[S.cat[p.id]]++});
+ const tot=Object.values(cnt).reduce((a,b)=>a+b,0);
+ let h=`<div class="bar"><button class="btn" data-a="autoteam">Kies team automatisch uit schema</button><button class="btn danger" data-a="clrteam">Team leegmaken</button><span class="ok">${tot}/20 gekozen</span></div>`;
+ h+=`<div class="card" style="margin-bottom:14px"><h2>Wie haalt welke ronde? (alleen je team)</h2><div class="scroll"><table><thead><tr><th>Cat.</th><th class="n">Gekozen</th>${COLS.map(c=>`<th class="n">${c}</th>`).join('')}</tr></thead><tbody>`;
+ const T=Array(8).fill(0);
+ CATS.forEach(c=>{const ps=P.filter(p=>S.team[p.id]&&S.cat[p.id]==c);h+=`<tr><td><span class="b c${c}">${c}</span></td><td class="n ${cnt[c]==Q[c]?'ok':cnt[c]>Q[c]?'bad':''}">${cnt[c]}/${Q[c]}</td>`;
+  for(let r=1;r<=7;r++){const n=ps.filter(p=>reach(p.id)>=r).length;T[r]+=n;h+=`<td class="n">${n}</td>`}h+='</tr>'});
+ h+=`<tr><th>Totaal</th><th class="n">${tot}/20</th>${T.slice(1).map(n=>`<th class="n">${n}</th>`).join('')}</tr></tbody></table></div></div>`;
+ const any=P.some(p=>S.cat[p.id]);
+ if(!any)return h+`<div class="msg">Nog geen categorieën ingesteld. Ga naar ‘Spelers’ en plak de Scorito-lijst of kies per speler een categorie.</div>`;
+ h+='<div class="grid">';
+ CATS.forEach(c=>{const ps=P.filter(p=>S.cat[p.id]==c).sort(srt);
+  h+=`<div class="card"><h2><span class="b c${c}">${c}</span> Categorie ${c} <span class="${cnt[c]==Q[c]?'ok':cnt[c]>Q[c]?'bad':''}">${cnt[c]}/${Q[c]}</span></h2>`;
+  ps.forEach(p=>h+=`<div class="row ${S.team[p.id]?'t':''}" data-team="${p.id}"><span>${S.team[p.id]?'★':'☆'}</span><span class="nm">${p.name}</span><span class="sd">${rname(reach(p.id))}</span></div>`);
+  h+='</div>'});
+ return h+'</div>'}
+function render(){
+ document.getElementById('nav').innerHTML=[['schema','Schema'],['spelers','Spelers & odds'],['team','Mijn team']].map(([k,t])=>`<button class="tab ${tab==k?'on':''}" data-tab="${k}">${t}</button>`).join('');
+ const y=scrollY;document.getElementById('v').innerHTML=tab=='schema'?vSchema():tab=='spelers'?vSpelers():vTeam();scrollTo(0,y)}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim()}
+function find(t){const n=norm(t);if(n.length<3)return null;let c=P.filter(p=>norm(p.name)==n);if(c.length==1)return c[0];
+ c=P.filter(p=>n.includes(norm(p.name))||norm(p.name).includes(n));if(c.length==1)return c[0];
+ c=P.filter(p=>{const w=norm(p.name).split(' ');return n.endsWith(w[w.length-1])&&n.startsWith(w[0][0])});return c.length==1?c[0]:null}
+function importList(txt){let cat=null,ok=0,miss=[];
+ txt.split('\n').forEach(line=>{line=line.trim();if(!line)return;
+  let m=line.match(/^(?:categorie\s*)?([A-F])\s*[:\-]?\s*(.*)$/i);
+  if(m&&(/^categorie/i.test(line)||m[2]===''||/^[A-F]\s*[:\-]/i.test(line))){cat=m[1].toUpperCase();line=m[2]||''}
+  if(!line||!cat)return;
+  line.split(/[,;\t]/).forEach(x=>{x=x.replace(/^\s*\d+[.)]?\s*/,'').trim();if(!x)return;const p=find(x);if(p){S.cat[p.id]=cat;ok++}else miss.push(x)})});
+ note=`${ok} spelers gekoppeld`+(miss.length?`, niet gevonden: ${miss.join(', ')}`:'')}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-pick],[data-a],[data-team]');if(!t)return;
+ if(t.dataset.tab){tab=t.dataset.tab;scrollTo(0,0)}
+ else if(t.dataset.pick){const[r,m,id]=t.dataset.pick.split(',').map(Number);pick(r,m,id)}
+ else if(t.dataset.team){const id=+t.dataset.team,c=S.cat[id];if(S.team[id])delete S.team[id];else{const n=P.filter(p=>S.team[p.id]&&S.cat[p.id]==c).length;if(n<Q[c])S.team[id]=true;else{t.style.outline='2px solid var(--hot)';return}}}
+ else{const a=t.dataset.a;
+  if(a=='auto0')auto(false);else if(a=='auto1')auto(true);
+  else if(a=='clr'){if(armed){S.win=S.win.map(r=>r.map(()=>null));armed=false}else{armed=true;setTimeout(()=>{armed=false;render()},4000)}}
+  else if(a=='imp'){importList(document.getElementById('imp').value)}
+  else if(a=='clrteam')S.team={};
+  else if(a=='autoteam'){S.team={};CATS.forEach(c=>P.filter(p=>S.cat[p.id]==c).sort(srt).slice(0,Q[c]).forEach(p=>S.team[p.id]=true))}}
+ save();render()});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.cat!==undefined){if(t.value)S.cat[t.dataset.cat]=t.value;else{delete S.cat[t.dataset.cat];delete S.team[t.dataset.cat]}}
+ else if(t.dataset.odds!==undefined){if(t.value)S.odds[t.dataset.odds]=t.value;else delete S.odds[t.dataset.odds]}
+ else if(t.dataset.mo!==undefined){const[r,m,id]=t.dataset.mo.split(',');const k=r+','+m;S.mo=S.mo||{};S.mo[k]=S.mo[k]||{};const v=t.value.replace(',','.').trim();t.value=v;if(v)S.mo[k][id]=v;else delete S.mo[k][id];save();return}
+ else return;save();render()});
+render();
+let DB=null,lastSig={},dirty=new Set(),tmr=null,q=Promise.resolve(),first={m:true,meta:true,md:false};
+const mk=(r,m)=>r+','+m,EMPTY='[-1,{}]',EMPTYM='[{},{},{}]';
+const mSig=(r,m)=>JSON.stringify([S.win[r][m]==null?-1:S.win[r][m],S.mo&&S.mo[mk(r,m)]||{}]);
+const metaSig=()=>JSON.stringify([S.cat,S.odds,S.team]);
+function setSync(t){const e=document.getElementById('sync');if(e)e.textContent=t}
+function flag(){if(!DB)return;
+ for(let r=0;r<7;r++)S.win[r].forEach((_,m)=>{const k=mk(r,m),s=mSig(r,m);if(lastSig[k]!==s&&!(lastSig[k]===undefined&&s===EMPTY))dirty.add(k)});
+ const ms=metaSig();if(lastSig.meta!==ms&&!(lastSig.meta===undefined&&ms===EMPTYM))dirty.add('meta');
+ clearTimeout(tmr);tmr=setTimeout(flush,500)}
+function flush(){const ks=[...dirty];dirty.clear();
+ ks.forEach(k=>{q=q.then(async()=>{try{
+  if(k==='meta'){const s=metaSig();await DB.doc('meta/main').set({cat:S.cat,odds:S.odds,team:S.team});lastSig.meta=s}
+  else{const[r,m]=k.split(',').map(Number);const s=mSig(r,m);await DB.doc('m/'+r+'_'+m).set({w:S.win[r][m]==null?-1:S.win[r][m],o:S.mo&&S.mo[k]||{}});lastSig[k]=s}
+ }catch(e){setSync('Online opslaan mislukt: alleen lokaal bewaard')}})})}
+function busy(){const a=document.activeElement;return a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)}
+async function initSync(){try{
+ if(typeof claude==='undefined')return;
+ DB=await claude.use('db');if(!DB){setSync('Alleen lokaal (niet ingelogd of geen toegang)');return}
+ setSync('Delen: verbinden…');
+ const t10=setTimeout(()=>setSync('Online delen nog niet bereikbaar, alleen lokaal'),10000);
+ DB.collection('m').onSnapshot(snap=>{clearTimeout(t10);
+  const seen={};S.mo=S.mo||{};
+  snap.docs.forEach(d=>{const p=d.id.split('_').map(Number),r=p[0],m=p[1],x=d.data()||{},k=mk(r,m);if(!S.win[r]||m>=S.win[r].length)return;seen[k]=1;S.win[r][m]=x.w>=0?x.w:null;S.mo[k]=x.o||{};lastSig[k]=mSig(r,m)});
+  if(first.m){first.m=false;if(snap.size>0)for(let r=0;r<7;r++)S.win[r].forEach((_,m)=>{const k=mk(r,m);if(!seen[k]){S.win[r][m]=null;delete S.mo[k];lastSig[k]=mSig(r,m)}})}
+  setSync('Delen: live verbonden');try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(!first.md){first.md=true;flag()}
+  if(!busy())render()},()=>setSync('Online delen niet beschikbaar'));
+ DB.doc('meta/main').onSnapshot(d=>{if(d.exists){const x=d.data()||{};S.cat=x.cat||{};S.odds=x.odds||{};S.team=x.team||{};lastSig.meta=metaSig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!busy())render()}else if(first.meta){flag()}first.meta=false},()=>{});
+}catch(e){setSync('Alleen lokaal')}}
+initSync();
+</script>
+</body>
+</html>
